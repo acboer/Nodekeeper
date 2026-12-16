@@ -36,6 +36,14 @@ public sealed class CollectorConfig
 
     /// <summary>O painel (Nodekeeper.exe) está na mesma pasta do serviço (instalação Completa).</summary>
     public static bool DashboardInstalled { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "Nodekeeper.exe"));
+
+    /// <summary>
+    /// Formato do config.json. Até a 0.17 de 16/12/2026 (sem o campo, 0) o RemotePower gravado não era escolha de
+    /// ninguém (era o padrão escrito junto com o resto): ao ler um arquivo antigo, volta para nulo (padrão pelo tipo de
+    /// instalação). A partir daqui, o que estiver gravado veio da caixa em Configurações ou do comando "energia".
+    /// </summary>
+    public int Schema { get; set; }
+    public const int CurrentSchema = 2;
 }
 
 /// <summary>
@@ -75,11 +83,26 @@ public sealed class DataStore
     {
         if (!File.Exists(ConfigPath))
         {
-            var fresh = new CollectorConfig();
+            var fresh = new CollectorConfig { Schema = CollectorConfig.CurrentSchema };
             SafeFile.WriteAllText(ConfigPath, JsonSerializer.Serialize(fresh, Json));
             return fresh;
         }
-        return JsonSerializer.Deserialize<CollectorConfig>(File.ReadAllText(ConfigPath), Json) ?? new CollectorConfig();
+        var config = JsonSerializer.Deserialize<CollectorConfig>(File.ReadAllText(ConfigPath), Json) ?? new CollectorConfig();
+        if (config.Schema < CollectorConfig.CurrentSchema)
+        {
+            // O RemotePower gravado por versões antigas não foi escolha de ninguém: volta ao padrão pelo tipo de instalação.
+            config.RemotePower = null;
+            config.Schema = CollectorConfig.CurrentSchema;
+            try
+            {
+                SaveConfig(config);
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+            {
+                // Sem permissão (comando sem administrador): vale na memória; o serviço (SYSTEM) grava ao iniciar.
+            }
+        }
+        return config;
     }
 
     public void SaveConfig(CollectorConfig config) => SafeFile.WriteAllText(ConfigPath, JsonSerializer.Serialize(config, Json));
