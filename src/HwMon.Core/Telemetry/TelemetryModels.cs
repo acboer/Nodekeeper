@@ -169,6 +169,12 @@ public sealed class PowerRequest
     public int DelaySeconds { get; set; }
 }
 
+/// <summary>Se outros PCs podem desligar, reiniciar ou suspender esta máquina (GET/PUT /v1/power/remote, só local).</summary>
+public sealed class RemotePowerSetting
+{
+    public bool Enabled { get; set; }
+}
+
 public sealed class PowerResponse
 {
     public string Action { get; set; } = "";

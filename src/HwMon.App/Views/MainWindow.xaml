@@ -939,6 +939,10 @@
                                        Text="No outro PC, use Adicionar máquina e digite o nome deste. Quando ele pedir acesso, aparece aqui uma janela para Permitir. Se preferir, gere um código para digitar lá."/>
                             <Button Content="Mostrar código de pareamento" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Margin="0,12,0,0"
                                     Command="{Binding ShowPairCodeCommand}"/>
+                            <CheckBox Content="Permitir que outros PCs desliguem, reiniciem ou suspendam este PC" IsChecked="{Binding RemotePower}" Margin="0,14,0,0" FontSize="13"
+                                      Visibility="{Binding RemotePowerAvailable, Converter={StaticResource BoolToVisibility}}"/>
+                            <TextBlock Text="{Binding RemotePowerError}" Foreground="{DynamicResource Status.Critical}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding RemotePowerError, Converter={StaticResource NullToVisibility}}"/>
                         </StackPanel>
                     </Border>
 

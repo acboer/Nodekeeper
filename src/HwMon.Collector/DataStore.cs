@@ -21,10 +21,11 @@ public sealed class CollectorConfig
     /// <summary>Grava as sessões de jogo (FPS e sensores) em jogos.db.</summary>
     public bool GamesEnabled { get; set; } = true;
     /// <summary>
-    /// Painéis pareados podem desligar, reiniciar ou suspender esta máquina (Energia, no painel). Falso desliga o recurso
-    /// aqui; o pedido é recusado e o painel avisa.
+    /// Painéis de outros PCs podem desligar, reiniciar ou suspender esta máquina (Energia, no painel). Desligado por
+    /// padrão desde a 0.17: quem liga é o painel deste PC (Configurações) ou <c>Nodekeeper.Service.exe energia sim</c>.
+    /// O painel do próprio PC (conexão local) pode sempre. Instalações antigas mantêm o valor gravado no config.json.
     /// </summary>
-    public bool RemotePower { get; set; } = true;
+    public bool RemotePower { get; set; }
 }
 
 /// <summary>
