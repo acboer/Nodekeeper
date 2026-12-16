@@ -57,7 +57,7 @@ public static class Installer
             Thread.Sleep(1000);
         }
 
-        if (Run("sc.exe", $"create {Protocol.ServiceName} binPath= \"\\\"{exe}\\\"\" start= delayed-auto obj= LocalSystem DisplayName= \"Nodekeeper\"") != 0)
+        if (Run("sc.exe", $"create {Protocol.ServiceName} binPath= \"\\\"{exe}\\\"\" start= auto depend= Winmgmt obj= LocalSystem DisplayName= \"Nodekeeper\"") != 0)
             return 1;
         Run("sc.exe", $"description {Protocol.ServiceName} \"Coleta a telemetria de hardware deste PC e a publica para os painéis Nodekeeper pareados na rede local.\"");
         Run("sc.exe", $"failure {Protocol.ServiceName} reset= 86400 actions= restart/5000/restart/15000/restart/60000");
