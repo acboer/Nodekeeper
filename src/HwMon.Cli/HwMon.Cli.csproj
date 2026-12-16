@@ -8,6 +8,7 @@
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <AssemblyName>hwmon</AssemblyName>
     <Version>0.17.0</Version>
+    <AssemblyTitle>Nodekeeper command line</AssemblyTitle>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true'">
