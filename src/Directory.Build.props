@@ -6,8 +6,8 @@
 
   <!-- Metadados de todos os executáveis (a assinatura pelo SignPath confere nome do produto e versão). -->
   <PropertyGroup>
-    <Company>Nodekeeper</Company>
-    <Authors>Nodekeeper contributors</Authors>
+    <Company>acboer</Company>
+    <Authors>acboer</Authors>
     <Copyright>Copyright © 2026 Nodekeeper contributors. MIT License.</Copyright>
     <RepositoryUrl>https://github.com/acboer/Nodekeeper</RepositoryUrl>
     <!-- Versão do produto igual em todo build ("0.13.0", sem o +commit): o SignPath confere. -->

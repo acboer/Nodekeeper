@@ -8,6 +8,8 @@
     <Version>0.17.0</Version>
     <AssemblyName>Nodekeeper.Service</AssemblyName>
     <Product>Nodekeeper</Product>
+    <AssemblyTitle>Nodekeeper Service</AssemblyTitle>
+    <Description>Nodekeeper service: reads this PC's hardware sensors for the dashboards paired on the local network.</Description>
     <ApplicationIcon>..\..\icons\app.ico</ApplicationIcon>
     <!-- O serviço não usa appsettings: a configuração fica em %ProgramData%\Nodekeeper\config.json -->
     <EnableDefaultContentItems>false</EnableDefaultContentItems>
