@@ -369,6 +369,16 @@ public sealed class CollectorClient : IDisposable
         return await Read<PowerResponse>(response, timeout.Token);
     }
 
+    /// <summary>Outros PCs podem desligar/reiniciar/suspender este? Só pela conexão local (serviço 0.17+).</summary>
+    public Task<RemotePowerSetting> RemotePowerAsync(CancellationToken cancel = default) => GetAsync<RemotePowerSetting>("v1/power/remote", cancel);
+
+    public async Task<RemotePowerSetting> SetRemotePowerAsync(bool enabled, CancellationToken cancel = default)
+    {
+        using var timeout = Timeout(cancel, TimeSpan.FromSeconds(10));
+        var response = await Send(() => _http.PutAsJsonAsync("v1/power/remote", new RemotePowerSetting { Enabled = enabled }, Json, timeout.Token));
+        return await Read<RemotePowerSetting>(response, timeout.Token);
+    }
+
     // ---- alertas (serviço 0.15+)
     public Task<HwMon.Core.Alerts.AlertsResponse> AlertsAsync(CancellationToken cancel = default) => GetAsync<HwMon.Core.Alerts.AlertsResponse>("v1/alerts", cancel);
 

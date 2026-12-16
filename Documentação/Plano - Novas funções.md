@@ -1,4 +1,4 @@
-﻿# Hardware Watch — plano das novas funções
+﻿# Nodekeeper (antes Hardware Watch e Corewise) — plano das novas funções
 
 Situação em 07/11/2026: etapas 01 a 03 prontas (inventário, coletor como serviço com API segura, painel e widget).
 A identidade visual Hardware Watch já está aplicada no painel (versão 0.4.0).
@@ -74,7 +74,7 @@ numa página **Sistema** de cada máquina, com botão para copiar ou exportar em
 | Grupo | Informações | Fonte |
 |---|---|---|
 | Placa-mãe e BIOS | fabricante, modelo, revisão, versão e data da BIOS, Secure Boot, TPM, modo UEFI | WMI (SMBIOS) |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| Processador | modelo, família/modelo/stepping, soquete, núcleos e threads (P + E na Intel), clock base, cache L1/L2/L3, microcódigo, instruções (AVX2, AVX-512…) | WMI, CPUID, LHM |
 | Memória | por pente: slot, fabricante, part number, capacidade, tipo (DDR4/DDR5), velocidade nominal e configurada, canais | WMI (SMBIOS) |
 | Placa de vídeo | nome, fabricante da placa, VRAM, versão e data do driver, versão da VBIOS*, PCIe atual e máximo (ex.: 4.0 x16)* | DXGI, WMI, SetupAPI, NVML* |
 | Discos | modelo, firmware, serial, interface (SATA 6 Gb/s, NVMe PCIe 4.0 x4), capacidade, horas ligado, SMART completo | já coletado + IOCTL |
@@ -141,9 +141,9 @@ painel de outro PC. Resultados guardados para comparar ao longo do tempo e entre
 
 | Teste | Como | Mostra |
 |---|---|---|
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| **CPU** | Compressão Brotli, AES-256 + SHA-256, contas vetoriais (AVX) e ordenação, cada uma em 1 thread e em todas as threads. | Pontos em 1 núcleo e em todos (média geométrica contra a referência: a workstation vale 1000 em 1 núcleo); comparação entre máquinas e ao longo do tempo. |
 | **Memória** | Blocos bem maiores que o cache L3 (ex.: 1 GB): leitura, escrita e cópia com instruções vetoriais em várias threads; **latência** por "pointer chasing" (lista ligada embaralhada em 256 MB). | GB/s de leitura, escrita e cópia; latência em ns (estilo AIDA64); ao lado, a velocidade e o perfil da RAM (EXPO/XMP) do resumo do sistema. |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| **Placa de vídeo** | DirectX 11 *compute shader* sem janela (roda no serviço): FP32 por cadeias de FMA e banda da VRAM por cópia de 512 MB dentro da placa. | TFLOPS e GB/s da VRAM; usa a placa com mais memória dedicada. |
 | **Estabilidade** | Estresse de CPU (todas as threads com as cargas do teste de CPU, conferindo os resultados a cada rodada) e opcionalmente GPU, por 10/30/60 min. | Gráfico de temperatura, clock e consumo; **throttling** (clock caindo com temperatura alta), **erros de cálculo** (resultado diferente = instabilidade/overclock), temperatura máxima. Botão de parar sempre visível; para sozinho se passar de um limite de temperatura. |
 
 **Trabalho:** grande (GPU é a parte mais pesada, por precisar de DirectX 12). Ordem sugerida: CPU → memória →
@@ -208,7 +208,7 @@ Com a lista eu digo quais funcionam e priorizo.
 | 10 | Histórico de jogos (sessões com FPS e sensores) e aba Histórico com o uso consolidado | ✅ pronta (falta validar a gravação com o coletor 0.10 instalado) |
 | 10.1 | Filtro de jogos pela GPU, benchmark de disco ao vivo, alerta amarelo não sobe | ✅ pronta (falta validar com o coletor 0.10.1 instalado) |
 | 11 | Benchmarks de CPU, memória, GPU e estabilidade (ver 4d) | ✅ pronta (falta validar no serviço: temperaturas e GPU na sessão 0) |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| 12 | Nome Corewise e interface em inglês | ✅ pronta (0.12.0 e 0.13.0) |
 
 ---
 
@@ -227,10 +227,10 @@ Com a lista eu digo quais funcionam e priorizo.
 | 9 | Abaixo do nome da workstation, mostrar o modelo da placa-mãe em vez de "Micro-Star International Co., Ltd. MS-7E51" | ✅ | O coletor passa a mandar a placa-mãe ("MSI MAG X870 TOMAHAWK WIFI"). |
 | 10 | Potência em W do que está carregando nas portas USB | ❌ / parcial | O Windows **não mede** a corrente das portas USB, e a placa-mãe também não informa. Dá para mostrar o **máximo declarado** por cada aparelho USB (ex.: "até 0,5 A"), o que não é o consumo real. Um cartão **Energia** com o que é medido de verdade (CPU e GPU em W) é possível; o consumo total do PC só com fonte "inteligente" (ex.: Corsair com USB) ou tomada inteligente. |
 | 11 | Arrastar os cartões para reorganizar | ✅ | A ordem fica salva por máquina. Cartão em alerta **continua subindo** enquanto o alerta durar. |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| 12 | *(texto original do pedido perdido numa edição anterior do plano)* | — | — |
 | **13** | ✅ **Instalador** (0.12.0) e ✅ **0.13.0**: pareamento por aceite ("Permitir?" no outro PC), código pelo painel, atalhos configuráveis, widget por PC, limpar histórico, remover resultados. ⏳ Falta: atualização automática; assinatura digital só no lançamento no Reddit. |
 | 14 | Personalizar quais blocos aparecem na visão geral e a ordem | ✅ | "Personalizar" também na visão geral: escolher e ordenar os blocos de cada máquina. |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| 15 | Modo jogo: FPS, frametime, 1 % low e GPU num overlay | ✅ | Feito na etapa 09: eventos Present do Windows (ETW), sem injetar nada no jogo. |
 | 16 | Controle de transparência do widget | ✅ | Controle deslizante nas opções do widget (o ajuste já existia nas configurações, sem tela). |
 | 17 | Bateria do G733 diferente do G HUB (80 % × 96 %) e demora para mostrar desligado | ✅ corrigível | **Causa:** eu usava uma curva genérica de lítio. Na mesma tensão (3,99 V), a curva calibrada para headsets G (projeto HeadsetControl) dá **94 %**, perto dos 96 % do G HUB. **Desligado:** o headset era lido a cada 60 s e a última leitura ficava valendo por 3 min. Passa a ser lido a cada 10 s, e "desligado" aparece na hora. |
 
@@ -242,7 +242,7 @@ Com a lista eu digo quais funcionam e priorizo.
 |---|---|---|---|
 | **07.1** | **Ajustes rápidos**: renomear máquina (1), placa-mãe no subtítulo (9), bateria do G733 e "desligado" rápido (17), transparência do widget (16), Wi-Fi 7 duplicado | Sim | Pequeno |
 | **07.2** | **Widget 2.0**: categorias com espaço (4), estilos compacto e visual (3), tempo estimado de carga e de bateria (6, 7) | Sim (estimativa) | Médio |
-| **12** | ✅ **Corewise** em tudo o que aparece (0.12.0) e ✅ **interface em inglês** (0.13.0: Configurações › Idioma, padrão = idioma do Windows). |
+| **07.3** | **Painel 2.0**: aba Sensores (2), arrastar cartões (11), personalizar a visão geral (14), cartões Processos e Energia (10), sites dos fabricantes (8), % das ventoinhas | Sim | Médio |
 | **08** | Benchmarks (disco e rede primeiro) | Sim | Grande |
 | **09** | **Modo jogo**: FPS, frametime, 1 % low e GPU num overlay (15) | Sim | Grande |
 | **10** | **Histórico de jogos e uso consolidado** (pedido depois do modo jogo) | Sim | Grande |
@@ -271,6 +271,7 @@ quando um disco esquentar, o espaço acabar, a saúde mudar, uma bateria ficar b
 | **13b** | ✅ **Nodekeeper** (0.14.0): nome novo e identidade visual. ✅ **0.14.1**: controles na cor da marca, traduções, instalação do driver PawnIO pelo instalador e aviso no painel quando falta. |
 | **0.15** | ✅ **Widget**: largura ajustável (arrastar as bordas, salva por widget e por orientação) e **orientação horizontal** (categorias lado a lado, quebrando linha). ✅ **Aviso de atualização**: o painel consulta as releases do GitHub uma vez por dia (dá para desligar; entra na política de privacidade), mostra "versão X disponível" e quais máquinas estão com o serviço antigo. Atualização automática completa só depois da assinatura digital. ✅ **Alertas**: regras no serviço de cada máquina (alertas.json; funcionam com o painel fechado): CPU/GPU acima de X °C por N min, saúde do disco, volume cheio, bateria de periférico baixa; folga no limite e 1 min para encerrar; notificação do Windows no painel (e "sem resposta" por 5 min, do próprio painel); ntfy / Discord / Telegram enviados pelo serviço; página Alertas com o que está aberto, regras e canais por máquina, envio de teste e histórico (300 por máquina). |
 | **0.16** | 🔧 **Aba Desempenho** (feita; falta testar nos 3 PCs) + temperatura sobreposta e janelas de 10 min/1 h/24 h; **notebook**: cartão de bateria (carga, W, tempo, saúde, ciclos, modo de energia), sinal do Wi-Fi, tempo na bateria por dia, alertas de bateria fraca/carregada/saúde; fones Bluetooth clássicos; partições sem letra fora do vermelho. (como a do Gerenciador de Tarefas), na página de cada máquina: gráficos ao vivo dos últimos 60 s, com a lista à esquerda (CPU, Memória, cada disco, cada placa de rede, cada GPU) e o detalhe à direita. CPU: gráfico geral ou um por núcleo/thread, clock, processos, threads, tempo ligado. Memória: em uso, disponível, confirmada, em cache, paginada/não paginada, composição em barra. Disco: tempo ativo, leitura/gravação, tempo médio de resposta. Rede: envio/recebimento, IP. GPU: motores (3D, cópia, vídeo), memória dedicada/compartilhada, temperatura. Usa o que o serviço já coleta; falta amostragem a cada 1 s enquanto a aba estiver aberta (hoje 2 s) e os contadores por núcleo e de memória detalhada. |
+| **0.17** | 🔧 **Segurança (análise de 16/12/2026)**: desligar/reiniciar/suspender por outros PCs vem **desligado** em instalações novas; o painel do próprio PC sempre pode; liga em Configurações › Acompanhar este PC de outro (só pela conexão local) ou com `Nodekeeper.Service.exe energia sim`. Instalações antigas mantêm o que está no config.json. Pareamento local sem código fica como está: um programa do mesmo usuário já consegue ler os tokens do painel (DPAPI), então exigir código não protegeria nada e quebraria o pareamento automático. |
 | **14** | **Site**: página estática (download, recursos, capturas, doação, "o que o serviço faz e por que precisa de administrador", driver PawnIO, link do VirusTotal). Ajuda no novo pedido de assinatura. |
 | **15** | **Ranking de benchmarks**: envio opcional pelo painel (pontuação, modelos de CPU/GPU/placa/RAM/disco, versão do teste, sensores durante o teste; sem nome do PC, série ou IP), API pequena (Cloudflare Workers + D1 ou Supabase), página de ranking com **mediana por modelo**, filtro de valores impossíveis, limite de envios, "verificado" quando os sensores batem, versão do teste congelada (CPU "v1" = workstation 1000). |
 | depois | FPS de jogos da comunidade ("vai rodar no meu PC?"), exige saber resolução e qualidade; botão "exportar diagnóstico"; agente Linux em Docker (seção 8). |

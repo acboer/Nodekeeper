@@ -484,7 +484,9 @@ public sealed class MachineViewModel : ObservableObject
             Raise(nameof(CanWake));
         }
 
-        if (state.Descriptor is { } d && (d.Version != _descriptorVersion || _descriptor?.MachineId != d.MachineId))
+        // AgentVersion também: o serviço atualizado recomeça a contagem de Version e pode repetir o número antigo.
+        if (state.Descriptor is { } d && (d.Version != _descriptorVersion || _descriptor?.MachineId != d.MachineId
+                                          || _descriptor?.AgentVersion != d.AgentVersion))
         {
             Descriptor = d;
             _descriptorVersion = d.Version;

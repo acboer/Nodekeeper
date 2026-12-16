@@ -243,6 +243,57 @@ public sealed class SettingsViewModel : ObservableObject
     public RelayCommand OpenDataFolderCommand { get; }
     public RelayCommand ShowPairCodeCommand { get; }
 
+    // ------------------------------------------------------------------ energia por outros PCs
+
+    private bool? _remotePower; // nulo: serviço deste PC ausente, desconectado ou antigo (sem a opção)
+    private string? _remotePowerError;
+
+    /// <summary>Outros PCs podem desligar, reiniciar ou suspender este (vale no serviço deste PC).</summary>
+    public bool RemotePower
+    {
+        get => _remotePower == true;
+        set => _ = SetRemotePowerAsync(value);
+    }
+
+    public bool RemotePowerAvailable => _remotePower is not null;
+    public string? RemotePowerError { get => _remotePowerError; private set => Set(ref _remotePowerError, value); }
+
+    private async Task LoadRemotePowerAsync()
+    {
+        bool? value = null;
+        if (PairRequestWatcher.LocalMachine(App.ViewModel) is { } local)
+        {
+            try
+            {
+                using var client = HwMon.Client.CollectorClient.Local(local.Machine);
+                value = (await client.RemotePowerAsync()).Enabled;
+            }
+            catch (Exception)
+            {
+                // serviço ausente, ainda subindo ou anterior à 0.17: a opção não aparece
+            }
+        }
+        _remotePower = value;
+        Raise(nameof(RemotePower));
+        Raise(nameof(RemotePowerAvailable));
+    }
+
+    private async Task SetRemotePowerAsync(bool value)
+    {
+        if (PairRequestWatcher.LocalMachine(App.ViewModel) is not { } local) return;
+        try
+        {
+            using var client = HwMon.Client.CollectorClient.Local(local.Machine);
+            _remotePower = (await client.SetRemotePowerAsync(value)).Enabled;
+            RemotePowerError = null;
+        }
+        catch (Exception ex)
+        {
+            RemotePowerError = L.T("Não foi possível alterar: ") + ex.Message;
+        }
+        Raise(nameof(RemotePower));
+    }
+
     private static void Open(string path)
     {
         Directory.CreateDirectory(path);
@@ -257,6 +308,7 @@ public sealed class SettingsViewModel : ObservableObject
         Raise(nameof(StartWithWindows));
         Raise(nameof(WidgetVisible));
         Raise(nameof(WidgetTopmost));
+        _ = LoadRemotePowerAsync();
     }
 }
 
