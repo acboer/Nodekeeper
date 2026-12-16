@@ -21,11 +21,21 @@ public sealed class CollectorConfig
     /// <summary>Grava as sessões de jogo (FPS e sensores) em jogos.db.</summary>
     public bool GamesEnabled { get; set; } = true;
     /// <summary>
-    /// Painéis de outros PCs podem desligar, reiniciar ou suspender esta máquina (Energia, no painel). Desligado por
-    /// padrão desde a 0.17: quem liga é o painel deste PC (Configurações) ou <c>Nodekeeper.Service.exe energia sim</c>.
-    /// O painel do próprio PC (conexão local) pode sempre. Instalações antigas mantêm o valor gravado no config.json.
+    /// Painéis de outros PCs podem desligar, reiniciar ou suspender esta máquina (Energia, no painel). Nulo (padrão
+    /// desde a 0.17) = depende da instalação, ver <see cref="RemotePowerAllowed"/>. Verdadeiro ou falso gravado (pela
+    /// caixa em Configurações ou <c>Nodekeeper.Service.exe energia sim|nao</c>) vale sempre.
     /// </summary>
-    public bool RemotePower { get; set; }
+    public bool? RemotePower { get; set; }
+
+    /// <summary>
+    /// Instalação só com o serviço (NAS, servidor, nó de render: ninguém usa a tela): outros PCs podem. Com o painel
+    /// instalado (alguém usa este PC): só se permitido em Configurações. O painel do próprio PC pode sempre.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool RemotePowerAllowed => RemotePower ?? !DashboardInstalled;
+
+    /// <summary>O painel (Nodekeeper.exe) está na mesma pasta do serviço (instalação Completa).</summary>
+    public static bool DashboardInstalled { get; } = File.Exists(Path.Combine(AppContext.BaseDirectory, "Nodekeeper.exe"));
 }
 
 /// <summary>

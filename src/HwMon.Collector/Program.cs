@@ -270,7 +270,7 @@ static async Task<int> RunAsync(string[] args, string? dataDir)
     api.MapPost("/power", (PowerRequest? request, PowerControl power, ClientRegistry clients, HttpContext http) =>
     {
         // O painel do próprio PC sempre pode; outros PCs só se este PC permitir (Configurações, ou "energia sim").
-        if (!Local(http) && !config.RemotePower)
+        if (!Local(http) && !config.RemotePowerAllowed)
             return Results.Problem(L.T("Esta máquina não aceita desligar, reiniciar ou suspender pedidos de outros PCs. Para permitir, no Nodekeeper dessa máquina: Configurações › Acompanhar este PC de outro."), statusCode: 403);
         if (request is null || string.IsNullOrWhiteSpace(request.Action)) return Results.BadRequest();
         var token = http.Request.Headers.Authorization.ToString()["Bearer ".Length..].Trim();
@@ -290,7 +290,7 @@ static async Task<int> RunAsync(string[] args, string? dataDir)
     });
     // Permitir ou não que outros PCs desliguem/reiniciem/suspendam este (só o painel deste próprio PC muda).
     api.MapGet("/power/remote", (HttpContext http) => Local(http)
-        ? Results.Ok(new RemotePowerSetting { Enabled = config.RemotePower })
+        ? Results.Ok(new RemotePowerSetting { Enabled = config.RemotePowerAllowed })
         : Results.StatusCode(403));
     api.MapPut("/power/remote", (RemotePowerSetting? setting, HttpContext http) =>
     {
@@ -302,7 +302,7 @@ static async Task<int> RunAsync(string[] args, string? dataDir)
             store.SaveConfig(config);
         }
         log.LogWarning("Energia: outros PCs {Answer} desligar, reiniciar ou suspender este PC", setting.Enabled ? "podem" : "não podem");
-        return Results.Ok(new RemotePowerSetting { Enabled = config.RemotePower });
+        return Results.Ok(new RemotePowerSetting { Enabled = config.RemotePowerAllowed });
     });
 
     // Alertas: regras e canais (ntfy/Discord/Telegram) desta máquina, alertas abertos e histórico.
@@ -660,7 +660,7 @@ static int SetRemotePower(string? dataDir, string? value)
         Console.Error.WriteLine("Use: Nodekeeper.Service.exe energia sim|nao");
         return 1;
     }
-    Console.WriteLine(config.RemotePower
+    Console.WriteLine(config.RemotePowerAllowed
         ? L.T("Outros PCs podem desligar, reiniciar ou suspender este PC.")
         : L.T("Outros PCs não podem desligar, reiniciar ou suspender este PC."));
     return 0;
@@ -676,7 +676,7 @@ static int Status(string? dataDir)
     Console.WriteLine($"Papel:        {config.Role ?? "(não definido)"}");
     Console.WriteLine($"Certificado:  {Fingerprint.Short(Fingerprint.Of(certificate))}");
     Console.WriteLine($"Clientes:     {new ClientRegistry(store.ClientsPath).List().Count}");
-    Console.WriteLine($"Energia:      {(config.RemotePower ? "outros PCs podem desligar/reiniciar" : "só por este PC")}");
+    Console.WriteLine($"Energia:      {(config.RemotePowerAllowed ? "outros PCs podem desligar/reiniciar" : "só por este PC")}{(config.RemotePower is null ? " (padrão)" : "")}");
     Console.WriteLine($"Dados:        {store.Directory}");
     return 0;
 }
