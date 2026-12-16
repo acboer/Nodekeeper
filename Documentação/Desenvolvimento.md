@@ -325,7 +325,8 @@ inesperados em `%AppData%\HwMon\erro.log`.
 ## Etapa 02: conectar as máquinas
 
 **Como funciona**
-- O coletor roda como serviço `HwMonCollector` (LocalSystem, início automático atrasado), inclusive sem ninguém logado.
+- O coletor roda como serviço `HwMonCollector` (LocalSystem, início automático, depende do WMI), inclusive sem ninguém logado. Até a 0.16 o início era
+  atrasado (~2 min após o boot); desde a 0.17 é automático, e o PC volta a aparecer online logo depois de reiniciar.
 - Intervalos: contadores do Windows 1 s; LHM 3 s (sem o módulo de discos); espaço dos volumes 60 s; saúde 10 min;
   SMART 10 min, e em HDD **só se o disco teve leitura/escrita nos últimos 2 min**. Disco parado nunca é consultado;
   o painel mostra a última temperatura como "leitura antiga". Desgaste de SSD/NVMe vem do LHM a cada 10 min, sem tocar nos HDDs.
